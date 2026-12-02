@@ -14,7 +14,7 @@ Kelas: D
 
 ## Program Hello World Laravel
 
-Program ini merupakan aplikasi web sederhana yang dibuat dengan **PHP** dan **Laravel 13**. Aplikasi menampilkan pesan Hello World beserta nama dan NRP mahasiswa menggunakan route, controller, dan view Blade.
+Program ini merupakan aplikasi web sederhana yang dibuat dengan **PHP** dan **Laravel 13**. Aplikasi menampilkan pesan Hello World beserta nama dan NRP mahasiswa, serta menyediakan halaman sapaan berdasarkan nama dalam URL menggunakan route, controller, dan view Blade.
 
 Komponen yang digunakan:
 
@@ -27,6 +27,7 @@ Alur permintaan halaman:
 
 ```text
 Browser → Route /hello → HelloController@index → View hello → Browser
+Browser → Route /hello/{name} → HelloController@greet → View greeting → Browser
 ```
 
 ---
@@ -64,13 +65,17 @@ intro-laravel/
 ├── app/Http/Controllers/
 │   └── HelloController.php
 ├── assets/
+│   ├── greeting.png
 │   ├── hello.png
 │   └── welcome.png
 ├── resources/views/
+│   ├── greeting.blade.php
 │   ├── hello.blade.php
 │   └── welcome.blade.php
 ├── routes/
 │   └── web.php
+├── tests/Feature/
+│   └── HelloTest.php
 ├── artisan
 ├── composer.json
 └── README.md
@@ -91,9 +96,11 @@ Route::get('/', function () {
 });
 
 Route::get('/hello', [HelloController::class, 'index']);
+
+Route::get('/hello/{name}', [HelloController::class, 'greet']);
 ```
 
-Route `/` menampilkan halaman bawaan Laravel. Route `/hello` mengarahkan permintaan HTTP GET ke method `index()` pada `HelloController`.
+Route `/` menampilkan halaman bawaan Laravel. Route `/hello` mengarahkan permintaan HTTP GET ke method `index()` pada `HelloController`. Route `/hello/{name}` meneruskan parameter `name` ke method `greet()` untuk menampilkan sapaan sesuai nama pada URL.
 
 ---
 
@@ -127,10 +134,15 @@ class HelloController extends Controller
 
         return view('hello', $data);
     }
+
+    public function greet(string $name): View
+    {
+        return view('greeting', ['name' => $name]);
+    }
 }
 ```
 
-Method `index()` menyiapkan judul, pesan, nama, dan NRP dalam array `$data`. Fungsi `view('hello', $data)` meneruskan data tersebut ke file `resources/views/hello.blade.php`.
+Method `index()` menyiapkan judul, pesan, nama, dan NRP dalam array `$data`. Fungsi `view('hello', $data)` meneruskan data tersebut ke file `resources/views/hello.blade.php`. Method `greet()` menerima nama dari URL dan mengirimkannya ke view `greeting`.
 
 ---
 
@@ -149,6 +161,20 @@ File `resources/views/hello.blade.php` menggunakan Blade untuk menampilkan varia
 ```
 
 Sintaks `{{ ... }}` menampilkan nilai variabel dengan escaping HTML. View juga menggunakan CSS untuk mengatur warna, jarak, dan wadah konten.
+
+---
+
+## Membuat View `greeting.blade.php`
+
+File `resources/views/greeting.blade.php` menampilkan nama yang diterima dari controller:
+
+```blade
+<main>
+    <h1>Hello, {{ $name }}!</h1>
+</main>
+```
+
+Blade melakukan escaping HTML pada `{{ $name }}` sehingga karakter khusus ditampilkan sebagai teks.
 
 ---
 
@@ -180,6 +206,7 @@ Buka alamat berikut di browser:
 
 - `http://127.0.0.1:8000` untuk halaman bawaan Laravel.
 - `http://127.0.0.1:8000/hello` untuk halaman Hello World.
+- `http://127.0.0.1:8000/hello/Abid` untuk halaman sapaan; ganti `Abid` dengan nama lain.
 
 Untuk melihat daftar route, jalankan perintah berikut pada terminal lain di direktori proyek:
 
@@ -188,6 +215,32 @@ php artisan route:list
 ```
 
 Tekan `Ctrl+C` pada terminal server untuk menghentikannya.
+
+---
+
+## Pengujian Otomatis
+
+Pengujian menggunakan PHPUnit dan tersedia di `tests/Feature/HelloTest.php`. Karena pengujian mengirim permintaan HTTP dan memeriksa hasil route, controller, dan view secara bersama, pengujian ini termasuk **feature test** Laravel.
+
+Tiga skenario yang diuji adalah:
+
+1. Halaman `/hello` mengembalikan respons berhasil dan menampilkan pesan serta identitas mahasiswa.
+2. Halaman `/hello/Abid` mengembalikan respons berhasil dan menampilkan `Hello, Abid!`.
+3. Input yang mengandung tag HTML pada parameter nama di-escape dan tidak ditampilkan sebagai tag `<script>` aktif.
+
+Jalankan seluruh suite dari direktori proyek:
+
+```bash
+php artisan test
+```
+
+Untuk menjalankan hanya pengujian Hello World dan sapaan:
+
+```bash
+php artisan test --filter=HelloTest
+```
+
+Hasil pengujian saat penambahan endpoint: **5 tes lulus dengan 11 assertion**, termasuk tes bawaan proyek. Hasil dapat berubah jika isi suite diperbarui.
 
 ---
 
@@ -200,3 +253,9 @@ Tekan `Ctrl+C` pada terminal server untuk menghentikannya.
 ### 2. Halaman Hello World
 
 ![Halaman Hello World dengan nama dan NRP](assets/hello.png)
+
+### 3. Halaman Sapaan Berdasarkan Nama
+
+Contoh akses `/hello/Abid`:
+
+![Halaman sapaan Hello, Abid!](assets/greeting.png)

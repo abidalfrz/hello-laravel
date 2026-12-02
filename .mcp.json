@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl.exe",
+            "args": [
+                "/usr/bin/php8.3",
+                "/mnt/c/Users/LENOVO/Documents/College/Semester 5/PBKK/Intro-Laravel/intro-laravel/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

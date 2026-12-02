@@ -17,4 +17,9 @@ class HelloController extends Controller
 
         return view('hello', $data);
     }
+
+    public function greet(string $name): View
+    {
+        return view('greeting', ['name' => $name]);
+    }
 }
