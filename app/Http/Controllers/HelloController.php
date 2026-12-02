@@ -10,16 +10,14 @@ class HelloController extends Controller
     {
         $data = [
             'Title' => 'Hello World',
-            'Message' => 'Hello World!',
-            'Name' => 'Muhammad Abid Baihaqi Al Faridzi',
-            'NRP' => '5025241133',
+            'Message' => 'Hello World!'
         ];
 
         return view('hello', $data);
     }
 
-    public function greet(string $name): View
+    public function greet(): View
     {
-        return view('greeting', ['name' => $name]);
+        return view('greeting');
     }
 }

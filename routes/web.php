@@ -9,4 +9,4 @@ Route::get('/', function () {
 
 Route::get('/hello', [HelloController::class, 'index']);
 
-Route::get('/hello/{name}', [HelloController::class, 'greet']);
+Route::get('/hello-bro', [HelloController::class, 'greet']);

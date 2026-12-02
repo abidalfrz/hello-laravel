@@ -28,15 +28,13 @@
 
         h1 {
             color: #d62828;
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <main class="container">
         <h1>{{ $Message }}</h1>
-
-        <p>{{ $Name }}</p>
-        <p>{{ $NRP }}</p>
     </main>
 </body>
 </html>
